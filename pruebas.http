@@ -1,0 +1,95 @@
+### Peticiones de ejemplo (extensión "REST Client" de VS Code)
+### Primero se registran dos jugadores y se inicia sesión para obtener el token.
+
+@api = http://localhost:3000/api
+@token = PEGA_AQUI_EL_TOKEN_DEL_LOGIN
+
+### Registrar usuario
+POST {{api}}/register
+Content-Type: application/json
+
+{ "usuario": "diego", "nombre": "Diego", "contrasena": "1234" }
+
+### Iniciar sesión (copia el token de la respuesta en @token)
+POST {{api}}/login
+Content-Type: application/json
+
+{ "usuario": "diego", "contrasena": "1234" }
+
+### Listar jugadores
+GET {{api}}/players
+
+### Consultar un jugador
+GET {{api}}/players/1
+
+### Actualizar perfil
+PUT {{api}}/players/1
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "nombre": "Diego Navarro" }
+
+### Consultar estadísticas
+GET {{api}}/players/1/statistics
+
+### Crear personaje (clase: guerrero, mago o arquero)
+POST {{api}}/characters
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "nombre": "Thor", "clase": "guerrero" }
+
+### Consultar personajes
+GET {{api}}/characters
+
+### Actualizar personaje
+PUT {{api}}/characters/1
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "nivel": 2, "ataque": 16 }
+
+### Eliminar personaje
+DELETE {{api}}/characters/1
+Authorization: Bearer {{token}}
+
+### Crear partida contra otro jugador (oponenteId es opcional)
+POST {{api}}/games
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "personajes": [1], "oponenteId": 2 }
+
+### Crear partida contra el sistema
+POST {{api}}/games
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "personajes": [1], "contraSistema": true }
+
+### Listar partidas (disponibles: ?estado=Pendiente)
+GET {{api}}/games?estado=Pendiente
+
+### Consultar partida
+GET {{api}}/games/1
+
+### Unirse a partida (con el token del otro jugador)
+POST {{api}}/games/1/join
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "personajes": [2] }
+
+### Ejecutar acción: atacar, defender, habilidad o curar
+POST {{api}}/games/1/actions
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "accion": "atacar" }
+
+### Consultar historial
+GET {{api}}/games/1/history
+
+### Finalizar partida (pendiente = se cancela, en curso = se abandona)
+POST {{api}}/games/1/finish
+Authorization: Bearer {{token}}
