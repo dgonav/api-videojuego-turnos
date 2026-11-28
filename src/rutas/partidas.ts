@@ -1,13 +1,13 @@
 import { Router } from "express";
 import { partidas, personajes, usuarios, contador, type Partida, type Lado } from "../datos.js";
 import { requiereSesion } from "../auth.js";
-import { acciones, activo, crearCombatiente, ejecutarAccion, equipoSistema, finalizar, iniciarCombate, turnoSistema } from "../combate.js";
+import { acciones, activo, crearCombatiente, ejecutarAccion, equipoSistema, finalizar, iniciarCombate, ladoActual, turnoSistema } from "../combate.js";
 
 const router = Router();
 
 // Arma el equipo con los personajes del jugador (de 1 a 3, sin repetir)
 // Devuelve el lado o un mensaje de error
-function armarEquipo(jugadorId: number, ids: unknown): Lado | string {
+function armarEquipo(jugadorId: number, ids: number[]): Lado | string {
   if (!Array.isArray(ids) || ids.length < 1 || ids.length > 3) {
     return "Debes enviar personajes: una lista de 1 a 3 ids de tus personajes";
   }
@@ -21,8 +21,8 @@ function armarEquipo(jugadorId: number, ids: unknown): Lado | string {
     equipo.push(crearCombatiente(personaje));
   }
 
-  const jugador = usuarios.find((u) => u.id === jugadorId)!;
-  return { jugadorId, nombre: jugador.usuario, equipo };
+  const jugador = usuarios.find((u) => u.id === jugadorId);
+  return { jugadorId, nombre: jugador?.usuario ?? "", equipo };
 }
 
 // Resumen para la lista de partidas
@@ -38,18 +38,13 @@ function resumen(p: Partida) {
   };
 }
 
-// Estado completo de la partida
+// Estado completo de la partida, con el nombre de quien tiene el turno
 function detalle(p: Partida) {
-  const { historial, ...resto } = p;
-  return {
-    ...resto,
-    turnoJugador: p.turnoDe ? p[p.turnoDe]!.nombre : null,
-    acciones: historial.length,
-  };
+  return { ...p, turnoJugador: p.turnoDe ? ladoActual(p).nombre : null };
 }
 
 // Busca la partida por su id
-function buscar(id: unknown) {
+function buscar(id: any) {
   return partidas.find((p) => p.id === Number(id));
 }
 
@@ -146,7 +141,10 @@ router.post("/games/:id/actions", requiereSesion, (req, res) => {
     return res.status(409).json({ error: "La partida no está en curso" });
   }
 
-  const miLado = partida.lado1.jugadorId === jugadorId ? "lado1" : partida.lado2?.jugadorId === jugadorId ? "lado2" : null;
+  // ¿En qué lado está el jugador?
+  let miLado = null;
+  if (partida.lado1.jugadorId === jugadorId) miLado = "lado1";
+  if (partida.lado2?.jugadorId === jugadorId) miLado = "lado2";
   if (!miLado) return res.status(403).json({ error: "No participas en esta partida" });
 
   // Solo puede jugar el usuario cuyo turno esté activo (y solo una acción por turno)
@@ -158,7 +156,7 @@ router.post("/games/:id/actions", requiereSesion, (req, res) => {
   }
 
   // Por defecto actúa el primer personaje vivo; también se puede escoger uno
-  const lado = partida[miLado]!;
+  const lado = ladoActual(partida);
   let actor = activo(lado)!;
   if (req.body?.personajeId !== undefined) {
     const elegido = lado.equipo.find((c) => c.personajeId === Number(req.body.personajeId));
@@ -200,9 +198,12 @@ router.post("/games/:id/finish", requiereSesion, (req, res) => {
   if (partida.estado === "Pendiente") {
     partida.estado = "Cancelada";
   } else if (partida.estado === "En curso") {
-    const [propio, rival] =
-      partida.lado1.jugadorId === jugadorId ? [partida.lado1, partida.lado2!] : [partida.lado2!, partida.lado1];
-    finalizar(partida, rival, propio);
+    // Gana el otro jugador
+    if (partida.lado1.jugadorId === jugadorId) {
+      finalizar(partida, partida.lado2!, partida.lado1);
+    } else {
+      finalizar(partida, partida.lado1, partida.lado2!);
+    }
   } else {
     return res.status(409).json({ error: `La partida ya está ${partida.estado.toLowerCase()}` });
   }

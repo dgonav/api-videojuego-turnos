@@ -5,14 +5,15 @@ import { requiereSesion } from "../auth.js";
 const router = Router();
 
 const clases = ["guerrero", "mago", "arquero"];
+// Atributos que deben ser números enteros mayores que 0
 const numericos = ["nivel", "vida", "ataque", "defensa", "velocidad"] as const;
 
-function esEnteroPositivo(valor: unknown) {
+function esEnteroPositivo(valor: number) {
   return Number.isInteger(valor) && Number(valor) > 0;
 }
 
 // Revisa los atributos numéricos que vengan en el body
-function validarAtributos(body: Record<string, unknown>) {
+function validarAtributos(body: any) {
   for (const campo of numericos) {
     if (body[campo] !== undefined && !esEnteroPositivo(body[campo])) {
       return `${campo} debe ser un número entero mayor que 0`;

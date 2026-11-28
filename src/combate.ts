@@ -34,6 +34,16 @@ export function equipoSistema(cantidad: number): Combatiente[] {
   return equipo;
 }
 
+// Lado que tiene el turno y lado rival
+// (el signo ! le indica a TypeScript que el lado2 ya existe porque la partida está en curso)
+export function ladoActual(partida: Partida): Lado {
+  return partida.turnoDe === "lado1" ? partida.lado1 : partida.lado2!;
+}
+
+export function ladoRival(partida: Partida): Lado {
+  return partida.turnoDe === "lado1" ? partida.lado2! : partida.lado1;
+}
+
 // Primer personaje del equipo que no está derrotado
 export function activo(lado: Lado) {
   return lado.equipo.find((c) => !c.derrotado);
@@ -51,8 +61,8 @@ export function iniciarCombate(partida: Partida) {
 // Aplica una acción del personaje que juega sobre el primer rival vivo.
 // Devuelve un mensaje de error si la acción no se puede hacer.
 export function ejecutarAccion(partida: Partida, accion: string, actor: Combatiente): string | null {
-  const propio = partida[partida.turnoDe!]!;
-  const rival = partida[partida.turnoDe === "lado1" ? "lado2" : "lado1"]!;
+  const propio = ladoActual(partida);
+  const rival = ladoRival(partida);
   const objetivo = activo(rival)!;
 
   // La defensa solo dura hasta la siguiente acción del personaje
@@ -127,8 +137,7 @@ export function finalizar(partida: Partida, ganador: Lado, perdedor: Lado) {
 
 // Turno del sistema: usa su habilidad especial mientras pueda y luego ataca
 export function turnoSistema(partida: Partida) {
-  const lado = partida[partida.turnoDe!]!;
-  const actor = activo(lado)!;
+  const actor = activo(ladoActual(partida))!;
   const accion = actor.habilidadesUsadas < MAX_HABILIDADES ? "habilidad" : "atacar";
   ejecutarAccion(partida, accion, actor);
 }
