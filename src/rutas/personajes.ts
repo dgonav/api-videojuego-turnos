@@ -27,13 +27,6 @@ router.get("/characters", (_req, res) => {
   res.json(personajes);
 });
 
-// GET /api/characters/:id -> Consultar un personaje
-router.get("/characters/:id", (req, res) => {
-  const personaje = personajes.find((p) => p.id === Number(req.params.id));
-  if (!personaje) return res.status(404).json({ error: "Personaje no encontrado" });
-  res.json(personaje);
-});
-
 // POST /api/characters -> Crear personaje
 router.post("/characters", requiereSesion, (req, res) => {
   const body = req.body ?? {};

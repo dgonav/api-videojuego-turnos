@@ -27,8 +27,6 @@ API REST hecha con Node.js, Express y TypeScript para gestionar jugadores, perso
    ```
 4. La API queda en `http://localhost:3000/api`.
 
-En el archivo `pruebas.http` hay una petición de ejemplo para cada endpoint. Se pueden ejecutar desde VS Code con la extensión REST Client, o con Postman.
-
 ## Endpoints
 
 | Método | Endpoint | Funcionalidad |
@@ -40,7 +38,6 @@ En el archivo `pruebas.http` hay una petición de ejemplo para cada endpoint. Se
 | PUT | /api/players/{id} | Actualizar perfil |
 | GET | /api/players/{id}/statistics | Consultar estadísticas |
 | GET | /api/characters | Consultar personajes |
-| GET | /api/characters/{id} | Consultar un personaje |
 | POST | /api/characters | Crear personaje |
 | PUT | /api/characters/{id} | Actualizar personaje |
 | DELETE | /api/characters/{id} | Eliminar personaje |
