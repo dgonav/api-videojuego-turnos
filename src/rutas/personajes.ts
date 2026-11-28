@@ -22,11 +22,9 @@ function validarAtributos(body: any) {
   return null;
 }
 
-// GET /api/characters -> Consultar personajes (opcional: ?jugadorId=1)
-router.get("/characters", (req, res) => {
-  const jugadorId = req.query.jugadorId;
-  const lista = jugadorId ? personajes.filter((p) => p.jugadorId === Number(jugadorId)) : personajes;
-  res.json(lista);
+// GET /api/characters -> Consultar personajes
+router.get("/characters", (_req, res) => {
+  res.json(personajes);
 });
 
 // GET /api/characters/:id -> Consultar un personaje
